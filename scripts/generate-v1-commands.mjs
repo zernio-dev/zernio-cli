@@ -27,7 +27,7 @@ import { parse as parseYaml } from 'yaml';
 import Late from '@zernio/node';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const COMMANDS_DIR = resolve(here, '../src/commands');
+const COMMANDS_DIR = resolve(here, '../src/v1');
 const OUT = join(COMMANDS_DIR, 'generated.ts');
 const SPEC_SRC = process.env.ZERNIO_OPENAPI || 'https://zernio.com/openapi.yaml';
 

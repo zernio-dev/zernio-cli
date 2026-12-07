@@ -1,7 +1,7 @@
 {
   "name": "@zernio/cli",
-  "version": "0.7.0",
-  "description": "CLI for Zernio - Schedule posts, manage inbox, broadcasts, sequences, and automations across 18 platforms",
+  "version": "1.0.0",
+  "description": "CLI for the Zernio API v2: posts, inbox, ads, analytics and automations across every platform, plus a v1 group for the routes not in v2 yet",
   "type": "module",
   "bin": {
     "late": "./dist/index.js",
@@ -17,7 +17,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "prepublishOnly": "npm run build",
-    "gen": "node scripts/generate-commands.mjs",
+    "gen": "node scripts/generate-v2-commands.mjs",
+    "gen:v1": "node scripts/generate-v1-commands.mjs",
     "typecheck": "node --stack-size=60000 node_modules/typescript/lib/tsc.js --noEmit"
   },
   "keywords": [
@@ -43,7 +44,7 @@
     "url": "https://github.com/zernio-dev/zernio-cli"
   },
   "dependencies": {
-    "@zernio/node": "^0.2.1741",
+    "@zernio/node": "^0.3.5",
     "open": "^10.1.0",
     "yargs": "^17.7.2"
   },

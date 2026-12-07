@@ -1,370 +1,100 @@
 ---
 name: zernio
-description: Schedule posts, manage inbox, broadcasts, sequences, and automations across 18 platforms from the CLI
-version: 0.5.0
+description: Schedule posts, read and answer the inbox, run ads, read metrics and manage automations across every Zernio platform from the CLI (Zernio API v2)
+version: 1.0.0
 homepage: https://docs.zernio.com
-tags: [social-media, scheduling, instagram, tiktok, twitter, linkedin, facebook, threads, youtube, bluesky, pinterest, reddit, snapchat, telegram]
+tags: [social-media, scheduling, inbox, ads, analytics, instagram, tiktok, twitter, linkedin, facebook, threads, youtube, bluesky, pinterest, snapchat, telegram, whatsapp]
 metadata:
   env:
-    - ZERNIO_API_KEY (required) - Your Zernio API key from https://zernio.com/settings/api
-    - ZERNIO_API_URL (optional) - Defaults to https://zernio.com/api
+    - ZERNIO_API_KEY (required) - Your Zernio API key from https://zernio.com/dashboard/api-keys
+    - ZERNIO_API_URL (optional) - Only for a custom deployment, e.g. http://localhost:3000/api (v2 calls go to <url>/v2)
 ---
 
-# Zernio CLI
+# Zernio CLI (API v2)
 
-Schedule and publish social media posts across 18 platforms (Instagram, TikTok, X/Twitter, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat) from any terminal or AI agent.
+Every command calls the Zernio API v2 and prints JSON. Commands are named `<group>:<action>` after the v2 operations (`posts:list`, `conversations:send-message`, `metrics:get-post`). Run `zernio --help` for the full list and `zernio <command> --help` for its flags; the last help line is the HTTP route.
 
 ## Setup
 
 ```bash
 npm install -g @zernio/cli
-
-# Log in via browser (recommended)
-zernio auth:login
-
-# Or set your API key manually
-zernio auth:set --key "sk_your-api-key"
-
-# Verify it works
-zernio auth:check
+zernio auth:login            # browser login, saves a key to ~/.zernio/config.json
+zernio auth:set --key "sk_..."   # or save a key by hand
+zernio auth:check            # who am I, which team and key scope
 ```
 
-Or set the env var directly: `export ZERNIO_API_KEY="sk_your-api-key"`
+Or set `ZERNIO_API_KEY` in the environment.
 
-## Core Workflow
-
-The typical flow for scheduling a post:
+## Core workflow
 
 ```bash
-# 1. See your profiles
 zernio profiles:list
-
-# 2. See connected social accounts
-zernio accounts:list
-
-# 3. Schedule a post
-zernio posts:create --text "Hello world!" --accounts <accountId1>,<accountId2> --scheduledAt "2025-01-15T10:00:00Z"
-
-# 4. Check post status
-zernio posts:list --status scheduled
-
-# 5. View analytics (requires analytics add-on)
-zernio analytics:posts --profileId <profileId>
-```
-
-## Output Format
-
-All commands output JSON by default (for AI agents and piping). Add `--pretty` for indented output.
-
-Errors always return: `{"error": true, "message": "...", "status": 401}`
-
-## Commands Reference
-
-### Authentication
-
-```bash
-# Log in via browser (opens browser, creates API key automatically)
-zernio auth:login
-
-# Or with a custom device name
-zernio auth:login --device-name "my-server"
-
-# Save API key manually
-zernio auth:set --key "sk_your-api-key"
-
-# Optionally set custom API URL
-zernio auth:set --key "sk_..." --url "https://custom.api.url/api/v1"
-
-# Verify key works
-zernio auth:check
-```
-
-### Profiles
-
-```bash
-# List all profiles
-zernio profiles:list
-
-# Create a profile
-zernio profiles:create --name "My Brand"
-
-# Get profile details
-zernio profiles:get <profileId>
-
-# Update profile
-zernio profiles:update <profileId> --name "New Name"
-
-# Delete profile (must have no connected accounts)
-zernio profiles:delete <profileId>
-```
-
-### Accounts (Social Media Connections)
-
-```bash
-# List all connected accounts
-zernio accounts:list
-
-# Filter by profile or platform
-zernio accounts:list --profileId <id> --platform instagram
-
-# Get single account
-zernio accounts:get <accountId>
-
-# Check health of all accounts (rate limits, token expiry)
-zernio accounts:health
-```
-
-### Posts
-
-```bash
-# Publish immediately
-zernio posts:create --text "Hello!" --accounts <id1>,<id2>
-
-# Schedule for later
-zernio posts:create --text "Scheduled post" --accounts <id> --scheduledAt "2025-06-01T14:00:00Z"
-
-# Save as draft
-zernio posts:create --text "Draft idea" --accounts <id> --draft
-
-# With media
-zernio posts:create --text "Check this out" --accounts <id> --media "https://example.com/image.jpg"
-
-# With title (YouTube, Reddit)
-zernio posts:create --text "Description" --accounts <id> --title "My Video Title"
-
-# List posts with filters
-zernio posts:list --status published --page 1 --limit 20
-zernio posts:list --profileId <id> --from "2025-01-01" --to "2025-01-31"
-zernio posts:list --search "product launch"
-
-# Get post details
-zernio posts:get <postId>
-
-# Delete a post
-zernio posts:delete <postId>
-
-# Retry a failed post
-zernio posts:retry <postId>
-```
-
-### Analytics (requires analytics add-on)
-
-```bash
-# Post analytics
-zernio analytics:posts --profileId <id>
-zernio analytics:posts --postId <postId>
-zernio analytics:posts --platform instagram --sortBy engagement
-
-# Daily metrics
-zernio analytics:daily --accountId <id> --from "2025-01-01" --to "2025-01-31"
-
-# Best posting times
-zernio analytics:best-time --accountId <id>
-```
-
-### Media
-
-```bash
-# Upload a file (returns URL for use in posts:create --media)
-zernio media:upload ./photo.jpg
-zernio media:upload ./video.mp4
-```
-
-## Platform-Specific Examples
-
-### Instagram Reel
-```bash
-zernio media:upload ./reel.mp4
-# Use the returned URL:
-zernio posts:create --text "New reel!" --accounts <instagramAccountId> --media "<returned-url>"
-```
-
-### Multi-Platform Post
-```bash
+zernio accounts:list                      # connected accounts and their ids
+zernio media:upload-file ./video.mp4      # prints the public url
 zernio posts:create \
-  --text "Big announcement!" \
-  --accounts <instagramId>,<twitterId>,<linkedinId> \
-  --media "https://example.com/image.jpg" \
-  --scheduledAt "2025-06-01T09:00:00Z" \
-  --timezone "America/New_York"
+  --content "Hello world" \
+  --platforms '[{"platform":"twitter","accountId":"<accountId>"}]' \
+  --scheduledFor "2026-12-20T10:00:00Z"
+zernio posts:list --status scheduled
+zernio metrics:get-post --postId <postId>
 ```
 
-### Threads + Twitter Simultaneous
-```bash
-zernio posts:create --text "Thoughts on AI agents..." --accounts <threadsId>,<twitterId>
+Publish now with `--publishNow`, save a draft with `--isDraft`. Attach media with `--mediaItems '[{"type":"video","url":"<url>"}]'`.
+
+## Flags and input
+
+- Path parameters are positionals: `zernio posts:get <postId>`.
+- Query and body fields are flags with the field name (`--accountId`, `--scheduledFor`). Arrays of strings take comma-separated values; objects and arrays of objects take JSON.
+- `--body '<json>'` sends a whole request body; field flags override its keys.
+- `--idempotency-key <key>` on writes: a retry with the same key returns the first result. The SDK sends one automatically when you omit it.
+
+## Pagination
+
+List commands return `{ "data": [...], "pagination": { "nextCursor", "hasMore" } }`. Pass `--cursor <nextCursor>` for the next page, `--limit` for the page size (up to 100), or `--all` to follow every page and print `{ "data": [...] }`.
+
+## Jobs
+
+Slow writes answer with a job (`{"id":"job_...","status":"queued"}`). Add `--wait` to wait for it and print the finished job, or poll with `zernio jobs:get <jobId>`.
+
+## Errors
+
+Errors go to stderr as JSON and exit with code 1:
+
+```json
+{"error":true,"message":"Invalid postId format","status":400,"code":"invalid_field_value","type":"invalid_request_error","retryable":false,"param":"postId","issues":[...],"requestId":"...","docUrl":"https://docs.zernio.com/errors/invalid_field_value"}
 ```
 
-## Supported Platforms
+Branch on `code`, retry only when `retryable` is true, and quote `requestId` to support.
 
-Instagram, TikTok, X (Twitter), LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business Profile, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat.
+## Common commands
 
-## Error Handling
+| Task | Command |
+|---|---|
+| Account health | `zernio accounts:list-health` |
+| Validate a post | `zernio posts:validate --body '<post json>'` |
+| Retry a failed post | `zernio posts:retry <postId>` |
+| Edit a published post | `zernio posts:edit <postId> --body '<json>'` |
+| Inbox conversations | `zernio conversations:list --accountId <id>` |
+| Messages of a conversation | `zernio conversations:list-messages <conversationId>` |
+| Send a DM | `zernio conversations:send-message --conversationId <id> --message "Hi"` |
+| Comments on posts | `zernio comments:list-commented-posts --accountId <id>` |
+| Reply to a comment | `zernio comments:reply <commentId> --text "Thanks"` |
+| Reviews | `zernio reviews:list --accountId <id>` |
+| Account metrics | `zernio metrics:get-account --accountId <id> --fromDate 2026-12-01 --toDate 2026-12-07` |
+| Ad accounts | `zernio ads:list-accounts` |
+| Automations (sequences, comment-to-DM, workflows) | `zernio automations:list` |
+| Contacts | `zernio contacts:list` |
+| Broadcasts | `zernio broadcasts:list` |
+| Webhooks | `zernio webhooks:list` |
+| Usage | `zernio usage-and-billing:get-usage` |
 
-Common errors and their meaning:
-- `401` - Invalid or missing API key
-- `402` - Feature requires paid add-on (e.g., analytics)
-- `403` - Plan limit reached or insufficient permissions
-- `404` - Resource not found
-- `429` - Rate limited (account in cooldown)
+## v1 commands
 
-### Inbox (DMs, Comments, Reviews)
+Routes that are not in v2 yet run under `zernio v1 <command>` (see `zernio v1 --help`), with the 0.x names and flags. The old top-level names (`inbox:send`, `analytics:posts`, `sequences:list`...) still run their v1 command and print a warning on stderr with the v2 name; they stop working when the v1 API shuts down. The v1 API is supported until March 7, 2027.
 
-```bash
-# List DM conversations
-zernio inbox:conversations --platform instagram
-zernio inbox:conversations --accountId <id> --status active
+## Tips for AI agents
 
-# Read messages in a conversation
-zernio inbox:messages <conversationId> --accountId <id>
-
-# Send a DM
-zernio inbox:send <conversationId> --accountId <id> --message "Thanks for reaching out!"
-
-# List comments across posts
-zernio inbox:comments --platform instagram --since "2025-01-01"
-
-# Get comments on a specific post
-zernio inbox:post-comments <postId> --accountId <id>
-
-# Reply to a comment
-zernio inbox:reply <postId> --accountId <id> --message "Thank you!"
-
-# Reply to a specific comment (not the post)
-zernio inbox:reply <postId> --accountId <id> --message "Great point" --commentId <commentId>
-
-# List reviews (Facebook, Google Business)
-zernio inbox:reviews --minRating 1 --maxRating 3 --hasReply false
-
-# Reply to a review
-zernio inbox:review-reply <reviewId> --accountId <id> --message "Thanks for your feedback!"
-```
-
-### Contacts
-
-```bash
-# List contacts
-zernio contacts:list --profileId <id>
-zernio contacts:list --search "john" --tag vip --platform instagram
-
-# Create a contact
-zernio contacts:create --profileId <id> --accountId <id> --platform instagram --platformUserId <userId> --name "John Doe" --tags "vip,lead"
-
-# Get/update/delete
-zernio contacts:get <contactId>
-zernio contacts:update <contactId> --name "Jane Doe" --tags "vip,customer"
-zernio contacts:delete <contactId>
-
-# List channels (platforms) for a contact
-zernio contacts:channels <contactId>
-
-# Custom fields
-zernio contacts:set-field <contactId> <slug> --value "some value"
-zernio contacts:clear-field <contactId> <slug>
-
-# Bulk create from JSON file (up to 1000)
-zernio contacts:bulk-create --profileId <id> --accountId <id> --platform instagram --file ./contacts.json
-```
-
-### Broadcasts
-
-```bash
-# List broadcasts
-zernio broadcasts:list --profileId <id> --status draft
-
-# Create a broadcast draft (generic message)
-zernio broadcasts:create --profileId <id> --accountId <id> --platform instagram --name "Summer Sale" --message "Check out our summer deals!"
-
-# Create a WhatsApp broadcast with template
-zernio broadcasts:create --profileId <id> --accountId <id> --platform whatsapp --name "Order Update" --templateName "order_confirmation" --templateLanguage "en"
-
-# Add recipients
-zernio broadcasts:add-recipients <broadcastId> --contactIds <id1>,<id2>,<id3>
-zernio broadcasts:add-recipients <broadcastId> --useSegment
-
-# Send immediately or schedule
-zernio broadcasts:send <broadcastId>
-zernio broadcasts:schedule <broadcastId> --scheduledAt "2025-06-01T10:00:00Z"
-
-# Check delivery status
-zernio broadcasts:get <broadcastId>
-zernio broadcasts:recipients <broadcastId> --status delivered
-
-# Cancel
-zernio broadcasts:cancel <broadcastId>
-```
-
-### Sequences (Drip Campaigns)
-
-```bash
-# List sequences
-zernio sequences:list --profileId <id> --status active
-
-# Create a sequence (steps defined in JSON file)
-zernio sequences:create --profileId <id> --accountId <id> --platform instagram --name "Welcome Series" --stepsFile ./steps.json
-
-# steps.json example:
-# [
-#   {"order": 1, "delayMinutes": 0, "message": "Welcome! Thanks for connecting."},
-#   {"order": 2, "delayMinutes": 1440, "message": "Here are some tips to get started..."},
-#   {"order": 3, "delayMinutes": 4320, "message": "Check out our latest content!"}
-# ]
-
-# Activate/pause
-zernio sequences:activate <sequenceId>
-zernio sequences:pause <sequenceId>
-
-# Enroll contacts
-zernio sequences:enroll <sequenceId> --contactIds <id1>,<id2>
-
-# Check enrollments
-zernio sequences:enrollments <sequenceId> --status active
-
-# Unenroll a contact
-zernio sequences:unenroll <sequenceId> <contactId>
-```
-
-### Comment-to-DM Automations
-
-```bash
-# List automations
-zernio comment-automations:list --profileId <id>
-
-# Create: auto-DM anyone who comments "info" on a post
-zernio comment-automations:create \
-  --profileId <id> --accountId <id> \
-  --platformPostId <igPostId> \
-  --name "Lead Magnet" \
-  --keywords "info,details,link" \
-  --dmMessage "Here's the link you asked for: https://example.com" \
-  --commentReply "Check your DMs!"
-
-# Trigger on ALL comments (no keywords filter)
-zernio comment-automations:create \
-  --profileId <id> --accountId <id> \
-  --platformPostId <igPostId> \
-  --name "Engagement Boost" \
-  --dmMessage "Thanks for engaging! Here's a special offer..."
-
-# Update
-zernio comment-automations:update <automationId> --isActive false
-zernio comment-automations:update <automationId> --keywords "buy,order" --matchMode exact
-
-# View trigger logs
-zernio comment-automations:logs <automationId> --status sent
-zernio comment-automations:logs <automationId> --status failed
-
-# Delete
-zernio comment-automations:delete <automationId>
-```
-
-## Tips for AI Agents
-
-- Always call `zernio accounts:list` first to get valid account IDs before creating posts
-- Use `zernio accounts:health` to check if accounts are rate-limited before posting
-- Post IDs from `zernio posts:create` can be used with `zernio posts:get` to check publish status
-- For multi-image posts, upload each file with `zernio media:upload` first, then pass all URLs comma-separated to `--media`
-- Schedule posts at least 5 minutes in the future for reliable delivery
-- For inbox commands, you always need an `--accountId` to specify which social account to use
-- Broadcasts and sequences work across all inbox platforms (Instagram, Facebook, Telegram, X, WhatsApp, Bluesky, Reddit)
-- Comment-to-DM automations currently support Instagram and Facebook
-- Use `zernio contacts:list` to get contact IDs before enrolling in sequences or adding to broadcasts
+- Start with `zernio accounts:list` to get account ids, and `zernio accounts:list-health` before posting.
+- Use `--all` only when you need every row; otherwise page with `--cursor`.
+- Schedule at least a few minutes ahead; use `--wait` when the next step needs the result of a job.
+- Read the error `code` and `issues[].path` to fix a request instead of retrying it.

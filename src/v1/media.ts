@@ -4,27 +4,7 @@ import type { Argv } from 'yargs';
 import { createClient } from '../client.js';
 import { output, outputError } from '../utils/output.js';
 import { handleError } from '../utils/errors.js';
-
-/** Minimal MIME lookup for media types Late supports. */
-const MIME_MAP: Record<string, string> = {
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.mp4': 'video/mp4',
-  '.mov': 'video/quicktime',
-  '.avi': 'video/x-msvideo',
-  '.webm': 'video/webm',
-  '.m4v': 'video/x-m4v',
-  '.mpeg': 'video/mpeg',
-  '.pdf': 'application/pdf',
-};
-
-function getMimeType(filename: string): string {
-  const ext = filename.slice(filename.lastIndexOf('.')).toLowerCase();
-  return MIME_MAP[ext] || 'application/octet-stream';
-}
+import { getMimeType } from '../utils/mime.js';
 
 /** Register media commands: media:upload */
 export function registerMediaCommands(yargs: Argv): Argv {
