@@ -40,7 +40,7 @@ export function registerMediaUploadFileCommand(yargs: Argv): Argv {
         const upload = await client.v2.media.createMediaUpload({
           body: { filename, contentType, size } as UploadBody,
         });
-        const put = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: bytes });
+        const put = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: new Uint8Array(bytes) });
         if (!put.ok) outputError(`Upload to storage failed: ${put.status} ${put.statusText}`, put.status);
         const completed = await client.v2.media.completeMediaUpload({ path: { uploadId: upload.id } });
         output({ ...completed, filename, contentType, size }, argv.pretty as boolean);
