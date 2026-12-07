@@ -1,21 +1,42 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const FILES = [
-  { path: 'src/commands/operations.gen.ts', pattern: /"command":"([^"]+)"/g },
-  { path: 'src/v1/legacy.gen.ts', pattern: /^ {2}"([^"]+)":/gm },
+const OPERATIONS = 'src/commands/operations.gen.ts';
+const LEGACY = 'src/v1/legacy.gen.ts';
+
+const onMain = (path) => execFileSync('git', ['show', `HEAD:${path}`], { encoding: 'utf8' });
+const operationsIn = (text) => new Map(text.split('\n').filter((l) => l.startsWith('  {')).map((l) => JSON.parse(l.trim().replace(/,$/, ''))).map((op) => [op.command, op]));
+const legacyIn = (text) => new Map([...text.matchAll(/^ {2}"([^"]+)": (\{.*\}),$/gm)].map((m) => [m[1], JSON.parse(m[2])]));
+
+function breaksOf(command, before, after) {
+  const breaks = [];
+  const afterOptions = new Map(after.options.map((o) => [o.flag, o]));
+  for (const option of before.options) {
+    const now = afterOptions.get(option.flag);
+    if (!now) breaks.push(`${command}: flag --${option.flag} removed`);
+    else if (!option.required && now.required && now.in !== 'body') breaks.push(`${command}: flag --${option.flag} became required`);
+  }
+  for (const option of after.options) {
+    if (option.required && option.in !== 'body' && !before.options.some((o) => o.flag === option.flag)) breaks.push(`${command}: new required flag --${option.flag}`);
+  }
+  if (before.positionals.join(' ') !== after.positionals.join(' ')) breaks.push(`${command}: positionals changed from [${before.positionals}] to [${after.positionals}]`);
+  return breaks;
+}
+
+const beforeOps = operationsIn(onMain(OPERATIONS));
+const afterOps = operationsIn(readFileSync(OPERATIONS, 'utf8'));
+const beforeLegacy = legacyIn(onMain(LEGACY));
+const afterLegacy = legacyIn(readFileSync(LEGACY, 'utf8'));
+
+const breaks = [
+  ...[...beforeOps].flatMap(([command, op]) => (afterOps.has(command) ? breaksOf(command, op, afterOps.get(command)) : [`${command}: command removed`])),
+  ...[...beforeLegacy.keys()].filter((name) => !afterLegacy.has(name)).map((name) => `${name}: v1 alias removed`),
+  ...[...afterOps.keys()].filter((name) => !beforeOps.has(name) && beforeLegacy.has(name) && afterLegacy.get(name)?.v2 !== name).map((name) => `${name}: a new v2 command that does not replace the v1 alias takes its name`),
 ];
 
-const namesIn = (text, pattern) => new Set([...text.matchAll(pattern)].map((m) => m[1]));
-
-const dropped = FILES.flatMap(({ path, pattern }) => {
-  const before = namesIn(execFileSync('git', ['show', `HEAD:${path}`], { encoding: 'utf8' }), pattern);
-  const after = namesIn(readFileSync(path, 'utf8'), pattern);
-  return [...before].filter((name) => !after.has(name));
-});
-
-if (dropped.length) {
-  console.log(`::error::Regeneration drops ${dropped.length} command(s): ${dropped.join(', ')}. A patch never drops a command; release this by hand as a major.`);
+if (breaks.length) {
+  console.log(`::error::Regeneration breaks ${breaks.length} existing invocation(s). A patch never does; release this by hand as a major.`);
+  for (const line of breaks) console.log(`- ${line}`);
   process.exit(1);
 }
-console.log('No command dropped.');
+console.log('No existing command, flag, positional or alias breaks.');
