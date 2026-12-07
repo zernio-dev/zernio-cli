@@ -77,7 +77,7 @@ jobs:
           git add -A
           git commit -m "chore: regenerate commands, release $VERSION"
           git tag "v$VERSION"
-          git push origin HEAD:main "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
           gh workflow run publish.yml --ref "v$VERSION" -f version="$VERSION" -f dry_run=false
 
       - name: Publish a committed version that never reached npm
@@ -87,6 +87,9 @@ jobs:
         run: |
           committed=$(node -p "require('./package.json').version")
           if npm view "@zernio/cli@$committed" version > /dev/null 2>&1; then exit 0; fi
-          if ! git ls-remote --exit-code --tags origin "refs/tags/v$committed" > /dev/null; then exit 0; fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$committed" > /dev/null; then
+            echo "::warning::@zernio/cli $committed is in package.json but neither tagged nor on npm; release it by hand."
+            exit 0
+          fi
           echo "::warning::@zernio/cli $committed is tagged but not on npm; publishing it again."
           gh workflow run publish.yml --ref "v$committed" -f version="$committed" -f dry_run=false
