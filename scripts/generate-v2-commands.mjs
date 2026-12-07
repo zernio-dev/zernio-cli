@@ -197,7 +197,8 @@ function legacyTable({ ops, v1Commands, withoutDestination }) {
   const v2Commands = new Set(ops.map((o) => o.command));
   const table = {};
   for (const { command, routes } of v1Commands) {
-    const replacement = routes.map((r) => v2ByV1Route.get(r)).find(Boolean) ?? null;
+    const writesFirst = [...routes].sort((a, b) => Number(a.startsWith('GET ')) - Number(b.startsWith('GET ')));
+    const replacement = writesFirst.map((r) => v2ByV1Route.get(r)).find(Boolean) ?? null;
     const dropped = routes.length > 0 && routes.every((r) => withoutDestination.has(r));
     table[command] = { v2: replacement, inV2Group: v2Commands.has(command), dropped };
   }

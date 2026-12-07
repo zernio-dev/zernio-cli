@@ -16,6 +16,8 @@ export function handleError(err: unknown): never {
       retryable: err.retryable,
       param: err.param ?? undefined,
       issues: err.issues.length ? err.issues : undefined,
+      accepted: err.accepted,
+      details: err.details,
       requestId: err.requestId ?? undefined,
       docUrl: err.docUrl,
     });

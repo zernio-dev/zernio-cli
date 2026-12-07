@@ -11,6 +11,7 @@ import { join } from 'path';
 export interface ZernioConfig {
   apiKey?: string;
   baseUrl?: string;
+  v2BaseUrl?: string;
 }
 
 const CONFIG_DIR = join(homedir(), '.zernio');
@@ -64,6 +65,7 @@ export function getConfig(): ZernioConfig {
     apiKey: process.env.ZERNIO_API_KEY || process.env.LATE_API_KEY || file.apiKey,
     // SDK default is https://zernio.com/api (it adds /v1/ prefix to paths internally)
     baseUrl: process.env.ZERNIO_API_URL || process.env.LATE_API_URL || file.baseUrl,
+    v2BaseUrl: process.env.ZERNIO_API_V2_URL || file.v2BaseUrl,
   };
 }
 

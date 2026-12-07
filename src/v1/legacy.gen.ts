@@ -1329,7 +1329,7 @@ export const legacyCommands: Record<string, LegacyCommand> = {
   "logs:list": {"v2":"logs:list","inV2Group":true,"dropped":false},
   "media:upload": {"v2":"media:upload","inV2Group":true,"dropped":false},
   "posts:bulk-upload": {"v2":"posts:create-job","inV2Group":false,"dropped":false},
-  "posts:create": {"v2":"accounts:list","inV2Group":true,"dropped":false},
+  "posts:create": {"v2":"posts:create","inV2Group":true,"dropped":false},
   "posts:delete": {"v2":"posts:delete","inV2Group":true,"dropped":false},
   "posts:edit": {"v2":"posts:edit","inV2Group":true,"dropped":false},
   "posts:get": {"v2":"posts:get","inV2Group":true,"dropped":false},

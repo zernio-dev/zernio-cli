@@ -41,8 +41,18 @@ function buildInput(op: OperationSpec, argv: Args): Input {
   return input;
 }
 
-function hasJobId(value: unknown): value is { id: string } {
-  return typeof value === 'object' && value !== null && typeof (value as { id?: unknown }).id === 'string';
+const JOB_STATUSES = new Set(['queued', 'running', 'succeeded', 'failed']);
+
+function isJob(value: unknown): value is { id: string } {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as { id?: unknown; status?: unknown; progress?: unknown };
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.status === 'string' &&
+    JOB_STATUSES.has(candidate.status) &&
+    typeof candidate.progress === 'object' &&
+    candidate.progress !== null
+  );
 }
 
 async function run(op: OperationSpec, argv: Args): Promise<unknown> {
@@ -54,7 +64,7 @@ async function run(op: OperationSpec, argv: Args): Promise<unknown> {
     return { data };
   }
   const result = await v2Method<Send>(client, op)(input);
-  if (op.job && argv.wait && hasJobId(result)) return client.v2.waitForJob(result);
+  if (op.job && argv.wait && isJob(result)) return client.v2.waitForJob(result);
   return result;
 }
 

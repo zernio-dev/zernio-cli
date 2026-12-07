@@ -54,7 +54,8 @@ Errors go to stderr as JSON with the v2 `code`, `retryable`, `issues` and `reque
 | Env var | Description |
 |---------|-------------|
 | `ZERNIO_API_KEY` | API key (required) |
-| `ZERNIO_API_URL` | Custom API base, e.g. `http://localhost:3000/api`; v2 calls go to `<url>/v2` |
+| `ZERNIO_API_V2_URL` | Custom API v2 base (default `https://api.zernio.com/v2`) |
+| `ZERNIO_API_URL` | Custom API v1 base for `zernio v1` commands and `auth:login` (default `https://zernio.com/api`) |
 
 `LATE_API_KEY`, `LATE_API_URL` and `~/.late/config.json` still work as fallbacks.
 

@@ -7,7 +7,8 @@ tags: [social-media, scheduling, inbox, ads, analytics, instagram, tiktok, twitt
 metadata:
   env:
     - ZERNIO_API_KEY (required) - Your Zernio API key from https://zernio.com/dashboard/api-keys
-    - ZERNIO_API_URL (optional) - Only for a custom deployment, e.g. http://localhost:3000/api (v2 calls go to <url>/v2)
+    - ZERNIO_API_V2_URL (optional) - Custom API v2 base, defaults to https://api.zernio.com/v2
+    - ZERNIO_API_URL (optional) - Custom API v1 base for the v1 commands, defaults to https://zernio.com/api
 ---
 
 # Zernio CLI (API v2)

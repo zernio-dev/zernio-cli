@@ -44,7 +44,7 @@
     "url": "https://github.com/zernio-dev/zernio-cli"
   },
   "dependencies": {
-    "@zernio/node": "^0.3.5",
+    "@zernio/node": "0.3.5",
     "open": "^10.1.0",
     "yargs": "^17.7.2"
   },

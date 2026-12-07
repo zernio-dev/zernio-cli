@@ -14,8 +14,8 @@ function readLocalFile(filePath: string): { bytes: Buffer; size: number } {
     const stat = statSync(filePath);
     if (!stat.isFile()) outputError(`Not a file: ${filePath}`);
     return { bytes: readFileSync(filePath), size: stat.size };
-  } catch {
-    outputError(`File not found: ${filePath}`);
+  } catch (err) {
+    outputError(`Cannot read ${filePath}: ${(err as Error).message}`);
   }
 }
 
@@ -33,6 +33,9 @@ export function registerMediaUploadFileCommand(yargs: Argv): Argv {
         const { bytes, size } = readLocalFile(filePath);
         const filename = basename(filePath);
         const contentType = argv.contentType || getMimeType(filename);
+        if (contentType === 'application/octet-stream') {
+          outputError(`Unknown file type for ${filename}: pass --contentType with its MIME type`);
+        }
         const client = createClient();
         const upload = await client.v2.media.createMediaUpload({
           body: { filename, contentType, size } as UploadBody,

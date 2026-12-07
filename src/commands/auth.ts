@@ -117,11 +117,16 @@ export function registerAuthCommands(yargs: Argv): Argv {
           })
           .option('url', {
             type: 'string',
-            describe: 'Custom API base URL',
+            describe: 'Custom API v1 base URL (default https://zernio.com/api)',
+          })
+          .option('v2-url', {
+            type: 'string',
+            describe: 'Custom API v2 base URL (default https://api.zernio.com/v2)',
           }),
       async (argv) => {
         const updates: Record<string, string> = { apiKey: argv.key };
         if (argv.url) updates.baseUrl = argv.url;
+        if (argv['v2-url']) updates.v2BaseUrl = String(argv['v2-url']);
 
         writeConfig(updates);
         output({ success: true, message: 'API key saved to ~/.zernio/config.json' }, argv.pretty as boolean);
