@@ -1,8 +1,8 @@
 # Zernio CLI
 
-Schedule posts, manage inbox, broadcasts, sequences, and automations across 18 platforms from the terminal.
+Schedule posts, work the inbox, run ads, read metrics and manage automations across every Zernio platform from the terminal. Every command calls the [Zernio API v2](https://docs.zernio.com) and prints JSON.
 
-Built for developers and AI agents. Outputs JSON by default.
+Built for developers and AI agents (the package ships a `SKILL.md`).
 
 ## Install
 
@@ -10,144 +10,59 @@ Built for developers and AI agents. Outputs JSON by default.
 npm install -g @zernio/cli
 ```
 
-## Quick Start
+## Quick start
 
 ```bash
-# 1. Log in via browser (recommended)
-zernio auth:login
-
-# Or set your API key manually (get one at https://zernio.com/dashboard/api-keys)
-zernio auth:set --key "sk_your-api-key"
-
-# 2. List your accounts
+zernio auth:login                       # or: zernio auth:set --key "sk_..."
 zernio accounts:list --pretty
-
-# 3. Schedule a post
-zernio posts:create --text "Hello from the CLI!" --accounts <accountId> --scheduledAt "2025-06-01T10:00:00Z"
+zernio posts:create \
+  --content "Hello from the CLI" \
+  --platforms '[{"platform":"twitter","accountId":"<accountId>"}]' \
+  --scheduledFor "2026-12-20T10:00:00Z"
 ```
 
 ## Authentication
 
-### Browser login (recommended)
-
-```bash
-zernio auth:login
-```
-
-Opens your browser to authorize the CLI. An API key is created automatically and saved to `~/.zernio/config.json`. Running it again from the same device replaces the existing key.
-
-Options:
-- `--device-name <name>` - Custom device name for the API key label (defaults to your hostname)
-
-### Manual API key
-
-```bash
-zernio auth:set --key "sk_your-api-key"
-```
-
-### Verify
-
-```bash
-zernio auth:check
-```
+- `zernio auth:login` opens the browser, creates an API key for this device and saves it to `~/.zernio/config.json` (`--device-name` sets the key label).
+- `zernio auth:set --key <key> [--url <base>]` saves a key by hand.
+- `zernio auth:check` prints the key, user and team the key belongs to.
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `zernio auth:login` | Log in via browser |
-| `zernio auth:set --key <key>` | Save API key manually |
-| `zernio auth:check` | Verify API key |
-| `zernio profiles:list` | List profiles |
-| `zernio profiles:create --name <name>` | Create profile |
-| `zernio profiles:get <id>` | Get profile |
-| `zernio profiles:update <id>` | Update profile |
-| `zernio profiles:delete <id>` | Delete profile |
-| `zernio accounts:list` | List social accounts |
-| `zernio accounts:get <id>` | Get account details |
-| `zernio accounts:health` | Check account health |
-| `zernio posts:create` | Create/schedule a post |
-| `zernio posts:list` | List posts |
-| `zernio posts:get <id>` | Get post details |
-| `zernio posts:delete <id>` | Delete a post |
-| `zernio posts:retry <id>` | Retry failed post |
-| `zernio analytics:posts` | Post analytics |
-| `zernio analytics:daily` | Daily metrics |
-| `zernio analytics:best-time` | Best posting times |
-| `zernio media:upload <file>` | Upload media file |
-| **Inbox** | |
-| `zernio inbox:conversations` | List DM conversations |
-| `zernio inbox:conversation <id>` | Get conversation details |
-| `zernio inbox:messages <id>` | Get messages in conversation |
-| `zernio inbox:send <id>` | Send a DM |
-| `zernio inbox:comments` | List post comments |
-| `zernio inbox:post-comments <id>` | Get comments on a post |
-| `zernio inbox:reply <postId>` | Reply to a comment |
-| `zernio inbox:reviews` | List reviews |
-| `zernio inbox:review-reply <id>` | Reply to a review |
-| **Contacts** | |
-| `zernio contacts:list` | List contacts |
-| `zernio contacts:create` | Create a contact |
-| `zernio contacts:get <id>` | Get contact details |
-| `zernio contacts:update <id>` | Update a contact |
-| `zernio contacts:delete <id>` | Delete a contact |
-| `zernio contacts:channels <id>` | List contact channels |
-| `zernio contacts:set-field <id> <slug>` | Set custom field |
-| `zernio contacts:clear-field <id> <slug>` | Clear custom field |
-| `zernio contacts:bulk-create` | Bulk create from JSON |
-| **Broadcasts** | |
-| `zernio broadcasts:list` | List broadcasts |
-| `zernio broadcasts:create` | Create broadcast draft |
-| `zernio broadcasts:get <id>` | Get broadcast with stats |
-| `zernio broadcasts:update <id>` | Update broadcast |
-| `zernio broadcasts:delete <id>` | Delete broadcast |
-| `zernio broadcasts:send <id>` | Send immediately |
-| `zernio broadcasts:schedule <id>` | Schedule for later |
-| `zernio broadcasts:cancel <id>` | Cancel broadcast |
-| `zernio broadcasts:recipients <id>` | List recipients |
-| `zernio broadcasts:add-recipients <id>` | Add recipients |
-| **Sequences** | |
-| `zernio sequences:list` | List sequences |
-| `zernio sequences:create` | Create sequence |
-| `zernio sequences:get <id>` | Get sequence with steps |
-| `zernio sequences:update <id>` | Update sequence |
-| `zernio sequences:delete <id>` | Delete sequence |
-| `zernio sequences:activate <id>` | Activate sequence |
-| `zernio sequences:pause <id>` | Pause sequence |
-| `zernio sequences:enroll <id>` | Enroll contacts |
-| `zernio sequences:unenroll <id> <contactId>` | Unenroll contact |
-| `zernio sequences:enrollments <id>` | List enrollments |
-| **Comment-to-DM automations** | |
-| `zernio comment-automations:list` | List comment-to-DM automations |
-| `zernio comment-automations:create` | Create a comment-to-DM automation |
-| `zernio comment-automations:get <id>` | Get automation with logs |
-| `zernio comment-automations:update <id>` | Update automation |
-| `zernio comment-automations:delete <id>` | Delete automation |
-| `zernio comment-automations:logs <id>` | List trigger logs |
+There is one command per API v2 operation, named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
 
-## Upgrading to 0.6
+- Path parameters are positionals; query and body fields are flags named after the field. String arrays take comma-separated values, objects take JSON, and `--body '<json>'` sends a whole body.
+- `--all` follows `pagination.nextCursor` on list commands; `--cursor` and `--limit` page by hand.
+- `--wait` waits for the job that a slow write answers with (202) and prints the finished job.
+- `--idempotency-key` makes a retried write return the first result.
+- `media:upload-file <file>` uploads a local file in one step and prints its public `url`.
 
-- The comment-to-DM commands moved from `automations:*` to `comment-automations:*`. `automations:*` now holds the generated workflow automation commands (for example `automations:update <automationId>`, `automations:take-over <automationId>`).
-- `accounts:get <id>` returns the account itself. The single-account health check is now `accounts:get-health <accountId>`.
+Errors go to stderr as JSON with the v2 `code`, `retryable`, `issues` and `requestId`, and the exit code is 1.
+
+## Upgrading from 0.x
+
+1.0.0 moves the CLI to API v2, so most command names and flags change (for example `inbox:send` is `conversations:send-message`, `analytics:posts` is `metrics:get-post`, `sequences:*` and `comment-automations:*` are `automations:*`, and `posts:create` takes `--content` and `--platforms`).
+
+- `zernio v1 <command>` runs any 0.x command with its old flags. `zernio v1 --help` lists the API v1 routes that have no v2 operation yet.
+- `media:upload <file>` is now `media:upload-file <file>` (`media:upload` is the v2 operation that starts an upload).
+- Old top-level names that no longer exist still run their v1 command and print a warning on stderr with the new name. They stop working when the v1 API shuts down; v1 is supported until March 7, 2027.
+- Requests send `User-Agent: zernio-cli/<version> zernio-node/<version>`.
 
 ## Configuration
 
-Config is stored at `~/.zernio/config.json`. Environment variables take precedence:
+`~/.zernio/config.json`, overridden by environment variables:
 
-| Env Var | Description |
+| Env var | Description |
 |---------|-------------|
 | `ZERNIO_API_KEY` | API key (required) |
-| `ZERNIO_API_URL` | Custom API base URL |
+| `ZERNIO_API_V2_URL` | Custom API v2 base (default `https://api.zernio.com/v2`) |
+| `ZERNIO_API_URL` | Custom API v1 base for `zernio v1` commands and `auth:login` (default `https://zernio.com/api`) |
 
-Legacy env vars `LATE_API_KEY` / `LATE_API_URL` and config at `~/.late/config.json` are still supported as fallbacks.
+`LATE_API_KEY`, `LATE_API_URL` and `~/.late/config.json` still work as fallbacks.
 
-## AI Agent Integration
+## Development
 
-This CLI ships with a `SKILL.md` file for AI agent discovery (Claude Code, OpenClaw, etc.). AI agents can use the CLI to schedule posts, manage inbox conversations, send broadcasts, run drip sequences, and set up comment-to-DM automations programmatically.
-
-## Supported Platforms
-
-Instagram, TikTok, X (Twitter), LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business Profile, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat.
+`npm run gen` regenerates `src/commands/operations.gen.ts` from the live v2 spec and the installed `@zernio/node` `v2` client, and `src/v1/legacy.gen.ts` (each v1 command and its v2 replacement). Run it after an SDK bump. The v1 commands in `src/v1/` are frozen.
 
 ## License
 

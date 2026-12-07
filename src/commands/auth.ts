@@ -1,33 +1,22 @@
 import type { Argv } from 'yargs';
 import { hostname } from 'os';
-import { getConfig, writeConfig, requireApiKey } from '../utils/config.js';
+import { getConfig, writeConfig } from '../utils/config.js';
 import { output, outputError } from '../utils/output.js';
 import { handleError } from '../utils/errors.js';
-import Late from '@zernio/node';
+import { createClient } from '../client.js';
 
-/** Default API base URL (without /v1/ suffix, matches SDK default) */
 const DEFAULT_BASE_URL = 'https://zernio.com/api';
 
-/**
- * Resolve the base URL for direct fetch calls (not through the SDK).
- * The SDK adds /v1/ internally, but for auth endpoints we call non-SDK routes
- * so we need the raw origin (e.g. https://zernio.com).
- */
 function getApiOrigin(): string {
   const config = getConfig();
   const baseUrl = config.baseUrl || DEFAULT_BASE_URL;
-  // Strip trailing /api or /api/ to get the origin
   return baseUrl.replace(/\/api\/?$/, '');
 }
 
-/**
- * Sleep for the given number of milliseconds.
- */
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Register auth commands: auth:login, auth:set, auth:check */
 export function registerAuthCommands(yargs: Argv): Argv {
   return yargs
     .command(
@@ -42,8 +31,6 @@ export function registerAuthCommands(yargs: Argv): Argv {
       async (argv) => {
         const origin = getApiOrigin();
         const deviceName = argv['device-name'] as string;
-
-        // Step 1: Initiate the device flow
         let initiateRes: Response;
         try {
           initiateRes = await fetch(`${origin}/api/auth/cli/initiate`, {
@@ -62,14 +49,10 @@ export function registerAuthCommands(yargs: Argv): Argv {
 
         const { deviceCode, userCode, browserUrl, expiresAt, interval } =
           await initiateRes!.json();
-
-        // Step 2: Print instructions to stderr (so stdout stays clean for JSON)
         process.stderr.write('\n');
         process.stderr.write(`  Confirmation code: ${userCode}\n\n`);
         process.stderr.write(`  Opening browser to: ${browserUrl}\n`);
         process.stderr.write(`  Waiting for authorization...\n\n`);
-
-        // Step 3: Open browser (dynamic import since 'open' is ESM-only)
         try {
           const open = (await import('open')).default;
           await open(browserUrl);
@@ -78,8 +61,6 @@ export function registerAuthCommands(yargs: Argv): Argv {
             `  Could not open browser automatically.\n  Visit this URL manually: ${browserUrl}\n\n`,
           );
         }
-
-        // Step 4: Poll for authorization
         const pollInterval = (interval || 5) * 1000;
         const deadline = new Date(expiresAt).getTime();
 
@@ -92,16 +73,11 @@ export function registerAuthCommands(yargs: Argv): Argv {
               headers: { Authorization: `Bearer ${deviceCode}` },
             });
           } catch {
-            // Network error, retry on next interval
             continue;
           }
-
-          // Session expired
           if (pollRes.status === 410) {
             outputError('Authorization session expired. Run `zernio auth:login` again.');
           }
-
-          // Polling too fast (shouldn't happen, but handle gracefully)
           if (pollRes.status === 429) {
             continue;
           }
@@ -113,7 +89,6 @@ export function registerAuthCommands(yargs: Argv): Argv {
           const data = await pollRes.json();
 
           if (data.status === 'authorized' && data.apiKey) {
-            // Save the API key
             writeConfig({ apiKey: data.apiKey });
             process.stderr.write('  Authorized! API key saved to ~/.zernio/config.json\n\n');
             output(
@@ -126,11 +101,7 @@ export function registerAuthCommands(yargs: Argv): Argv {
           if (data.status === 'denied') {
             outputError('Authorization was denied.');
           }
-
-          // status === 'pending', keep polling
         }
-
-        // Timed out
         outputError('Authorization timed out. Run `zernio auth:login` again.');
       },
     )
@@ -146,11 +117,16 @@ export function registerAuthCommands(yargs: Argv): Argv {
           })
           .option('url', {
             type: 'string',
-            describe: 'Custom API base URL',
+            describe: 'Custom API v1 base URL (default https://zernio.com/api)',
+          })
+          .option('v2-url', {
+            type: 'string',
+            describe: 'Custom API v2 base URL (default https://api.zernio.com/v2)',
           }),
       async (argv) => {
         const updates: Record<string, string> = { apiKey: argv.key };
         if (argv.url) updates.baseUrl = argv.url;
+        if (argv['v2-url']) updates.v2BaseUrl = String(argv['v2-url']);
 
         writeConfig(updates);
         output({ success: true, message: 'API key saved to ~/.zernio/config.json' }, argv.pretty as boolean);
@@ -162,16 +138,8 @@ export function registerAuthCommands(yargs: Argv): Argv {
       (y) => y,
       async (argv) => {
         try {
-          const apiKey = requireApiKey();
-          const config = getConfig();
-
-          const late = new Late({
-            apiKey,
-            baseURL: config.baseUrl || undefined,
-          });
-
-          const { data } = await late.users.listUsers();
-          output({ success: true, message: 'API key is valid', ...data }, argv.pretty as boolean);
+          const auth = await createClient().v2.auth.verifyAuth();
+          output({ success: true, message: 'API key is valid', ...auth }, argv.pretty as boolean);
         } catch (err) {
           handleError(err);
         }

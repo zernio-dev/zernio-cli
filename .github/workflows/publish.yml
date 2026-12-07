@@ -42,12 +42,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
-
       - name: Update version (manual trigger only)
         if: github.event_name == 'workflow_dispatch'
         run: npm version ${{ inputs.version }} --no-git-tag-version
+
+      - name: Build
+        run: npm run build
 
       - name: Publish to npm
         if: ${{ github.event.inputs.dry_run != 'true' }}

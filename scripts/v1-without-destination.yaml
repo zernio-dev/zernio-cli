@@ -1,0 +1,57 @@
+POST /v1/transfers:
+  reason: removed
+  note: Answers 410 since November 6, 2026. Creators are paid per payout batch.
+GET /v1/transfers:
+  reason: decided
+  note: Each transfer is one paid payout batch item; GET /v2/payouts/batches/{batchId} shows every item's transfer with its status, reversals included (tail-02).
+GET /v1/transfers/{transferId}:
+  reason: decided
+  note: Each transfer is one paid payout batch item; GET /v2/payouts/batches/{batchId} shows every item's transfer with its status, reversals included (tail-02).
+GET /v1/balance/top-ups/{topupId}/statement:
+  reason: decided
+  note: The first name of the invoice route, kept as an alias in v1. GET /v2/balance/top-ups/{topupId}/invoice (tail-02).
+GET /v1/accounts/{accountId}/products:
+  reason: decided
+  note: Deprecated store route, not ported (tail-01). The store's products are at GET /v2/stores/{accountId}/products.
+GET /v1/accounts/{accountId}/products/{productId}:
+  reason: decided
+  note: Deprecated store route, not ported (tail-01). The product is at GET /v2/stores/{accountId}/products/{productId}.
+PATCH /v1/accounts/{accountId}/products/{productId}:
+  reason: decided
+  note: Deprecated store route, not ported (tail-01). Product edits are at PATCH /v2/stores/{accountId}/products/{productId}.
+GET /v1/tools/validate/subreddit:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain. v2 validates no subreddits.
+GET /v1/reddit/search:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain.
+GET /v1/reddit/feed:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain.
+GET /v1/reddit/comments/{postId}:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain.
+GET /v1/accounts/{accountId}/reddit-subreddits:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain. v2 lists no subreddits.
+GET /v1/accounts/{accountId}/reddit-subreddits/{subreddit}/rules:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain.
+GET /v1/accounts/{accountId}/reddit-flairs:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain.
+PUT /v1/accounts/{accountId}/reddit-subreddits:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); only Reddit Ads remain. v2 has no default subreddit.
+POST /v1/accounts/{accountId}/reddit-flairs:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); 0 calls in the 30 days to Dec 1.
+POST /v1/accounts/{accountId}/reddit-vote:
+  reason: removed
+  note: Organic Reddit is shut down on Zernio (Dec 1 2026); 0 calls in the 30 days to Dec 1.
+PATCH /v1/inbox/comments/{postId}/{commentId}:
+  reason: removed
+  note: Edits a Reddit comment, the only platform v1 lets edit. Organic Reddit is shut down on Zernio (Dec 1 2026).
+GET /v1/changelog:
+  reason: decided
+  note: Not ported (plat-08). Public and read without a key (no API key call in 14 days to Dec 1 2026); v2 answers only API keys, and the changelog stays on the docs site.

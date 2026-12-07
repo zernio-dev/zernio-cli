@@ -1,16 +1,15 @@
-import Late from '@zernio/node';
+import Zernio from '@zernio/node';
 import { getConfig, requireApiKey } from './utils/config.js';
 
-/**
- * Create a Zernio SDK client instance using config from ~/.zernio/config.json or env vars.
- * Call this at the start of every command handler.
- */
-export function createClient(): Late {
-  const apiKey = requireApiKey();
-  const config = getConfig();
+export const USER_AGENT = `zernio-cli/${__CLI_VERSION__} zernio-node/${__SDK_VERSION__}`;
 
-  return new Late({
+export function createClient(): Zernio {
+  const apiKey = requireApiKey();
+  const { baseUrl, v2BaseUrl } = getConfig();
+  return new Zernio({
     apiKey,
-    baseURL: config.baseUrl || undefined,
+    baseURL: baseUrl || undefined,
+    defaultHeaders: { 'User-Agent': USER_AGENT },
+    v2: v2BaseUrl ? { baseURL: v2BaseUrl } : undefined,
   });
 }

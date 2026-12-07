@@ -1,0 +1,339 @@
+{
+  "accountgroups:create": [
+    "POST /v1/account-groups"
+  ],
+  "accountgroups:delete": [
+    "DELETE /v1/account-groups/{groupId}"
+  ],
+  "accountgroups:list": [
+    "GET /v1/account-groups"
+  ],
+  "accountgroups:update": [
+    "PUT /v1/account-groups/{groupId}"
+  ],
+  "accounts:delete": [
+    "DELETE /v1/accounts/{accountId}"
+  ],
+  "accounts:follower-stats": [
+    "GET /v1/accounts/follower-stats"
+  ],
+  "accounts:get": [
+    "GET /v1/accounts/{accountId}"
+  ],
+  "accounts:health": [
+    "GET /v1/accounts/health"
+  ],
+  "accounts:list": [
+    "GET /v1/accounts"
+  ],
+  "accounts:move": [
+    "PATCH /v1/accounts/{accountId}"
+  ],
+  "accounts:tiktok-creator-info": [
+    "GET /v1/accounts/{accountId}/tiktok/creator-info"
+  ],
+  "accounts:update": [
+    "PUT /v1/accounts/{accountId}"
+  ],
+  "analytics:best-time": [
+    "GET /v1/analytics/best-time"
+  ],
+  "analytics:daily": [
+    "GET /v1/analytics/daily-metrics"
+  ],
+  "analytics:posts": [
+    "GET /v1/analytics"
+  ],
+  "apikeys:create": [
+    "POST /v1/api-keys"
+  ],
+  "apikeys:delete": [
+    "DELETE /v1/api-keys/{keyId}"
+  ],
+  "apikeys:list": [
+    "GET /v1/api-keys"
+  ],
+  "broadcasts:add-recipients": [
+    "POST /v1/broadcasts/{broadcastId}/recipients"
+  ],
+  "broadcasts:cancel": [
+    "POST /v1/broadcasts/{broadcastId}/cancel"
+  ],
+  "broadcasts:create": [
+    "POST /v1/broadcasts"
+  ],
+  "broadcasts:delete": [
+    "DELETE /v1/broadcasts/{broadcastId}"
+  ],
+  "broadcasts:get": [
+    "GET /v1/broadcasts/{broadcastId}"
+  ],
+  "broadcasts:list": [
+    "GET /v1/broadcasts"
+  ],
+  "broadcasts:recipients": [
+    "GET /v1/broadcasts/{broadcastId}/recipients"
+  ],
+  "broadcasts:schedule": [
+    "POST /v1/broadcasts/{broadcastId}/schedule"
+  ],
+  "broadcasts:send": [
+    "POST /v1/broadcasts/{broadcastId}/send"
+  ],
+  "broadcasts:update": [
+    "PATCH /v1/broadcasts/{broadcastId}"
+  ],
+  "comment-automations:create": [
+    "POST /v1/comment-automations"
+  ],
+  "comment-automations:delete": [
+    "DELETE /v1/comment-automations/{automationId}"
+  ],
+  "comment-automations:get": [
+    "GET /v1/comment-automations/{automationId}"
+  ],
+  "comment-automations:list": [
+    "GET /v1/comment-automations"
+  ],
+  "comment-automations:logs": [
+    "GET /v1/comment-automations/{automationId}/logs"
+  ],
+  "comment-automations:update": [
+    "PATCH /v1/comment-automations/{automationId}"
+  ],
+  "contacts:bulk-create": [
+    "POST /v1/contacts/bulk"
+  ],
+  "contacts:channels": [
+    "GET /v1/contacts/{contactId}/channels"
+  ],
+  "contacts:clear-field": [
+    "DELETE /v1/contacts/{contactId}/fields/{slug}"
+  ],
+  "contacts:create": [
+    "POST /v1/contacts"
+  ],
+  "contacts:delete": [
+    "DELETE /v1/contacts/{contactId}"
+  ],
+  "contacts:get": [
+    "GET /v1/contacts/{contactId}"
+  ],
+  "contacts:list": [
+    "GET /v1/contacts"
+  ],
+  "contacts:set-field": [
+    "PUT /v1/contacts/{contactId}/fields/{slug}"
+  ],
+  "contacts:update": [
+    "PATCH /v1/contacts/{contactId}"
+  ],
+  "customfields:create": [
+    "POST /v1/custom-fields"
+  ],
+  "customfields:delete": [
+    "DELETE /v1/custom-fields/{fieldId}"
+  ],
+  "customfields:list": [
+    "GET /v1/custom-fields"
+  ],
+  "customfields:update": [
+    "PATCH /v1/custom-fields/{fieldId}"
+  ],
+  "inbox:comments": [
+    "GET /v1/inbox/comments"
+  ],
+  "inbox:conversation": [
+    "GET /v1/inbox/conversations/{conversationId}"
+  ],
+  "inbox:conversations": [
+    "GET /v1/inbox/conversations"
+  ],
+  "inbox:create-conversation": [
+    "POST /v1/inbox/conversations"
+  ],
+  "inbox:delete-comment": [
+    "DELETE /v1/inbox/comments/{postId}"
+  ],
+  "inbox:delete-message": [
+    "DELETE /v1/inbox/conversations/{conversationId}/messages/{messageId}"
+  ],
+  "inbox:edit-message": [
+    "PATCH /v1/inbox/conversations/{conversationId}/messages/{messageId}"
+  ],
+  "inbox:hide-comment": [
+    "POST /v1/inbox/comments/{postId}/{commentId}/hide"
+  ],
+  "inbox:like-comment": [
+    "POST /v1/inbox/comments/{postId}/{commentId}/like"
+  ],
+  "inbox:mark-read": [
+    "POST /v1/inbox/conversations/{conversationId}/read"
+  ],
+  "inbox:messages": [
+    "GET /v1/inbox/conversations/{conversationId}/messages"
+  ],
+  "inbox:post-comments": [
+    "GET /v1/inbox/comments/{postId}"
+  ],
+  "inbox:private-reply": [
+    "POST /v1/inbox/comments/{postId}/{commentId}/private-reply"
+  ],
+  "inbox:react": [
+    "POST /v1/inbox/conversations/{conversationId}/messages/{messageId}/reactions"
+  ],
+  "inbox:reply": [
+    "POST /v1/inbox/comments/{postId}"
+  ],
+  "inbox:review-reply": [
+    "POST /v1/inbox/reviews/{reviewId}/reply"
+  ],
+  "inbox:review-reply-delete": [
+    "DELETE /v1/inbox/reviews/{reviewId}/reply"
+  ],
+  "inbox:reviews": [
+    "GET /v1/inbox/reviews"
+  ],
+  "inbox:send": [
+    "POST /v1/inbox/conversations/{conversationId}/messages"
+  ],
+  "inbox:typing": [
+    "POST /v1/inbox/conversations/{conversationId}/typing"
+  ],
+  "inbox:unhide-comment": [
+    "DELETE /v1/inbox/comments/{postId}/{commentId}/hide"
+  ],
+  "inbox:unlike-comment": [
+    "DELETE /v1/inbox/comments/{postId}/{commentId}/like"
+  ],
+  "inbox:unreact": [
+    "DELETE /v1/inbox/conversations/{conversationId}/messages/{messageId}/reactions"
+  ],
+  "inbox:update-conversation": [
+    "PUT /v1/inbox/conversations/{conversationId}"
+  ],
+  "logs:list": [
+    "GET /v1/logs"
+  ],
+  "media:upload": [
+    "POST /v1/media/presign"
+  ],
+  "posts:bulk-upload": [
+    "POST /v1/posts/bulk-upload"
+  ],
+  "posts:create": [
+    "GET /v1/accounts",
+    "POST /v1/posts"
+  ],
+  "posts:delete": [
+    "DELETE /v1/posts/{postId}"
+  ],
+  "posts:edit": [
+    "POST /v1/posts/{postId}/edit"
+  ],
+  "posts:get": [
+    "GET /v1/posts/{postId}"
+  ],
+  "posts:list": [
+    "GET /v1/posts"
+  ],
+  "posts:retry": [
+    "POST /v1/posts/{postId}/retry"
+  ],
+  "posts:unpublish": [
+    "POST /v1/posts/{postId}/unpublish"
+  ],
+  "posts:update": [
+    "PUT /v1/posts/{postId}"
+  ],
+  "posts:update-metadata": [
+    "POST /v1/posts/{postId}/update-metadata"
+  ],
+  "profiles:create": [
+    "POST /v1/profiles"
+  ],
+  "profiles:delete": [
+    "DELETE /v1/profiles/{profileId}"
+  ],
+  "profiles:get": [
+    "GET /v1/profiles/{profileId}"
+  ],
+  "profiles:list": [
+    "GET /v1/profiles"
+  ],
+  "profiles:update": [
+    "PUT /v1/profiles/{profileId}"
+  ],
+  "sequences:activate": [
+    "POST /v1/sequences/{sequenceId}/activate"
+  ],
+  "sequences:create": [
+    "POST /v1/sequences"
+  ],
+  "sequences:delete": [
+    "DELETE /v1/sequences/{sequenceId}"
+  ],
+  "sequences:enroll": [
+    "POST /v1/sequences/{sequenceId}/enroll"
+  ],
+  "sequences:enrollments": [
+    "GET /v1/sequences/{sequenceId}/enrollments"
+  ],
+  "sequences:get": [
+    "GET /v1/sequences/{sequenceId}"
+  ],
+  "sequences:list": [
+    "GET /v1/sequences"
+  ],
+  "sequences:pause": [
+    "POST /v1/sequences/{sequenceId}/pause"
+  ],
+  "sequences:unenroll": [
+    "DELETE /v1/sequences/{sequenceId}/enroll/{contactId}"
+  ],
+  "sequences:update": [
+    "PATCH /v1/sequences/{sequenceId}"
+  ],
+  "trackingtags:add-shared": [
+    "POST /v1/accounts/{accountId}/tracking-tags/{tagId}/shared-accounts"
+  ],
+  "trackingtags:create": [
+    "POST /v1/accounts/{accountId}/tracking-tags"
+  ],
+  "trackingtags:get": [
+    "GET /v1/accounts/{accountId}/tracking-tags/{tagId}"
+  ],
+  "trackingtags:list": [
+    "GET /v1/accounts/{accountId}/tracking-tags"
+  ],
+  "trackingtags:remove-shared": [
+    "DELETE /v1/accounts/{accountId}/tracking-tags/{tagId}/shared-accounts"
+  ],
+  "trackingtags:shared-accounts": [
+    "GET /v1/accounts/{accountId}/tracking-tags/{tagId}/shared-accounts"
+  ],
+  "trackingtags:stats": [
+    "GET /v1/accounts/{accountId}/tracking-tags/{tagId}/stats"
+  ],
+  "trackingtags:update": [
+    "PATCH /v1/accounts/{accountId}/tracking-tags/{tagId}"
+  ],
+  "usage:stats": [
+    "GET /v1/usage-stats"
+  ],
+  "usage:x-pricing": [
+    "GET /v1/billing/x-pricing"
+  ],
+  "validate:media": [
+    "POST /v1/tools/validate/media"
+  ],
+  "validate:post": [
+    "POST /v1/tools/validate/post"
+  ],
+  "validate:post-length": [
+    "POST /v1/tools/validate/post-length"
+  ],
+  "validate:subreddit": [
+    "GET /v1/tools/validate/subreddit"
+  ]
+}
