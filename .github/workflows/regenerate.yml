@@ -1,0 +1,80 @@
+name: Regenerate commands
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: regenerate-commands
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Use the latest Node SDK
+        run: npm install --save-exact @zernio/node@latest
+
+      - name: Regenerate commands from the live v2 spec
+        run: npm run gen
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat
+          fi
+
+      - name: A patch never drops a command
+        if: steps.changes.outputs.changed == 'true'
+        run: node scripts/check-no-dropped-commands.mjs
+
+      - name: Typecheck, build and smoke test
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          npm run typecheck
+          npm run build
+          node dist/index.js --help > /dev/null
+          node dist/index.js v1 --help > /dev/null
+          node dist/index.js posts:list --help > /dev/null
+
+      - name: Bump the patch version
+        if: steps.changes.outputs.changed == 'true'
+        id: version
+        run: echo "version=$(npm version patch --no-git-tag-version | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+
+      - name: Dry run while auto publish is off
+        if: steps.changes.outputs.changed == 'true' && vars.CLI_AUTO_PUBLISH != 'true'
+        run: npm publish --access public --dry-run
+
+      - name: Commit and publish
+        if: steps.changes.outputs.changed == 'true' && vars.CLI_AUTO_PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: regenerate commands, release $VERSION"
+          git push origin HEAD:main
+          gh workflow run publish.yml --ref main -f version="$VERSION" -f dry_run=false
