@@ -83,6 +83,8 @@ Branch on `code`, retry only when `retryable` is true, and quote `requestId` to 
 | Reviews | `zernio reviews:list --accountId <id>` |
 | Account metrics | `zernio metrics:get-account --accountId <id> --fromDate 2026-12-01 --toDate 2026-12-07` |
 | Ad accounts | `zernio ads:list-accounts` |
+| Managed ad businesses (onboarding & status) | `zernio ads:list-managed-businesses` / `zernio ads:create-managed-business` |
+| Managed ad accounts (open, status & budget) | `zernio ads:list-managed-accounts` / `zernio ads:open-managed-account` / `zernio ads:get-managed-budget` |
 | Creator campaigns | `zernio creators:list-campaigns` |
 | Automations (sequences, comment-to-DM, workflows) | `zernio automations:list` |
 | Contacts | `zernio contacts:list` |
