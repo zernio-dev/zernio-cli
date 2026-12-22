@@ -1,6 +1,6 @@
 # Zernio CLI
 
-Schedule posts, work the inbox, run ads, read metrics and manage automations across every Zernio platform from the terminal. Every command calls the [Zernio API v2](https://docs.zernio.com) and prints JSON.
+Schedule posts, work the inbox, run ads, read metrics, manage automations and embed white-label creator campaigns across every Zernio platform from the terminal. Every command calls the [Zernio API v2](https://docs.zernio.com) and prints JSON. See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for building multi-tenant creator campaigns.
 
 Built for developers and AI agents (the package ships a `SKILL.md`).
 
