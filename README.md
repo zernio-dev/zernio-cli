@@ -29,7 +29,7 @@ zernio posts:create \
 
 ## Commands
 
-There is one command per API v2 operation, named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
+There is one command per API v2 operation, named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`, `ads:list-managed-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
 
 - Path parameters are positionals; query and body fields are flags named after the field. String arrays take comma-separated values, objects take JSON, and `--body '<json>'` sends a whole body.
 - `--all` follows `pagination.nextCursor` on list commands; `--cursor` and `--limit` page by hand.
