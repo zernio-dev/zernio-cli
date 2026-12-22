@@ -1,6 +1,6 @@
 ---
 name: zernio
-description: Schedule posts, read and answer the inbox, run ads, read metrics and manage automations across every Zernio platform from the CLI (Zernio API v2)
+description: Schedule posts, read and answer the inbox, run ads, read metrics, manage automations and run white-label creator campaigns across every Zernio platform from the CLI (Zernio API v2)
 version: 1.0.0
 homepage: https://docs.zernio.com
 tags: [social-media, scheduling, inbox, ads, analytics, instagram, tiktok, twitter, linkedin, facebook, threads, youtube, bluesky, pinterest, snapchat, telegram, whatsapp]
@@ -83,6 +83,7 @@ Branch on `code`, retry only when `retryable` is true, and quote `requestId` to 
 | Reviews | `zernio reviews:list --accountId <id>` |
 | Account metrics | `zernio metrics:get-account --accountId <id> --fromDate 2026-12-01 --toDate 2026-12-07` |
 | Ad accounts | `zernio ads:list-accounts` |
+| Creator campaigns | `zernio creators:list-campaigns` |
 | Automations (sequences, comment-to-DM, workflows) | `zernio automations:list` |
 | Contacts | `zernio contacts:list` |
 | Broadcasts | `zernio broadcasts:list` |
