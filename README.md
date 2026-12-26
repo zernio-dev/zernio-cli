@@ -18,8 +18,10 @@ zernio accounts:list --pretty
 zernio posts:create \
   --content "Hello from the CLI" \
   --platforms '[{"platform":"twitter","accountId":"<accountId>"}]' \
-  --scheduledFor "2026-12-20T10:00:00Z"
+  --isDraft
 ```
+
+The example saves a draft. To schedule, replace `--isDraft` with `--scheduledFor` and a future ISO timestamp. A past timestamp publishes immediately.
 
 ## Authentication
 
@@ -29,7 +31,7 @@ zernio posts:create \
 
 ## Commands
 
-There is one command per API v2 operation, named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
+The CLI ships a snapshot of API v2 operations. Commands are named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
 
 - Path parameters are positionals; query and body fields are flags named after the field. String arrays take comma-separated values, objects take JSON, and `--body '<json>'` sends a whole body.
 - `--all` follows `pagination.nextCursor` on list commands; `--cursor` and `--limit` page by hand.
@@ -43,7 +45,7 @@ Errors go to stderr as JSON with the v2 `code`, `retryable`, `issues` and `reque
 
 1.0.0 moves the CLI to API v2, so most command names and flags change (for example `inbox:send` is `conversations:send-message`, `analytics:posts` is `metrics:get-post`, `sequences:*` and `comment-automations:*` are `automations:*`, and `posts:create` takes `--content` and `--platforms`).
 
-- `zernio v1 <command>` runs any 0.x command with its old flags. `zernio v1 --help` lists the API v1 routes that have no v2 operation yet.
+- `zernio v1 <command>` runs any 0.x command with its old flags. The legacy list reflects this CLI release. Check the [live v2 spec](https://zernio.com/openapi-v2.json) before assuming an operation requires v1.
 - `media:upload <file>` is now `media:upload-file <file>` (`media:upload` is the v2 operation that starts an upload).
 - Old top-level names that no longer exist still run their v1 command and print a warning on stderr with the new name. They stop working when the v1 API shuts down; v1 is supported until March 7, 2027.
 - Requests send `User-Agent: zernio-cli/<version> zernio-node/<version>`.

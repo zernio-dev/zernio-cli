@@ -13,7 +13,7 @@ metadata:
 
 # Zernio CLI (API v2)
 
-Every command calls the Zernio API v2 and prints JSON. Commands are named `<group>:<action>` after the v2 operations (`posts:list`, `conversations:send-message`, `metrics:get-post`). Run `zernio --help` for the full list and `zernio <command> --help` for its flags; the last help line is the HTTP route.
+Use API v2 commands for new work. They print JSON. Commands are named `<group>:<action>` after the v2 operations (`posts:list`, `conversations:send-message`, `metrics:get-post`). Run `zernio --help` for the full list and `zernio <command> --help` for its flags; the last help line is the HTTP route.
 
 ## Setup
 
@@ -35,12 +35,12 @@ zernio media:upload-file ./video.mp4      # prints the public url
 zernio posts:create \
   --content "Hello world" \
   --platforms '[{"platform":"twitter","accountId":"<accountId>"}]' \
-  --scheduledFor "2026-12-20T10:00:00Z"
+  --isDraft
 zernio posts:list --status scheduled
 zernio metrics:get-post --postId <postId>
 ```
 
-Publish now with `--publishNow`, save a draft with `--isDraft`. Attach media with `--mediaItems '[{"type":"video","url":"<url>"}]'`.
+The example saves a draft. Replace `--isDraft` with `--scheduledFor` and a future ISO timestamp to schedule, or `--publishNow` to publish immediately. Attach media with `--mediaItems '[{"type":"video","url":"<url>"}]'`.
 
 ## Flags and input
 
@@ -92,7 +92,7 @@ Branch on `code`, retry only when `retryable` is true, and quote `requestId` to 
 
 ## v1 commands
 
-Routes that are not in v2 yet run under `zernio v1 <command>` (see `zernio v1 --help`), with the 0.x names and flags. The old top-level names (`inbox:send`, `analytics:posts`, `sequences:list`...) still run their v1 command and print a warning on stderr with the v2 name; they stop working when the v1 API shuts down. The v1 API is supported until March 7, 2027.
+Reserve `zernio v1` for existing 0.x scripts. If the installed CLI lacks a command, look up the operation in the [live v2 spec](https://zernio.com/openapi-v2.json) and use `https://api.zernio.com/v2` over HTTP when available. The old top-level names (`inbox:send`, `analytics:posts`, `sequences:list`...) still run their v1 command and print a warning on stderr with the v2 name; they stop working when the v1 API shuts down. The v1 API is supported until March 7, 2027.
 
 ## Tips for AI agents
 
