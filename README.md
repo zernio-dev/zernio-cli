@@ -1,6 +1,6 @@
 # Zernio CLI
 
-Schedule posts, work the inbox, run ads, read metrics, manage automations and embed white-label creator campaigns across every Zernio platform from the terminal. Every command calls the [Zernio API v2](https://docs.zernio.com) and prints JSON. See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for building multi-tenant creator campaigns.
+Schedule posts, work the inbox, run ads, read metrics, manage automations and embed white-label creator campaigns across every Zernio platform from the terminal. The CLI uses [Zernio API v2](https://docs.zernio.com) by default and prints JSON. See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for building multi-tenant creator campaigns.
 
 Built for developers and AI agents (the package ships a `SKILL.md`).
 
@@ -12,38 +12,42 @@ npm install -g @zernio/cli
 
 ## Quick start
 
+Run the first two commands, then replace `<accountId>` with the `id` of a connected X account (`platform: twitter`) from the `data` array in `accounts:list`.
+
 ```bash
-zernio auth:login                       # or: zernio auth:set --key "sk_..."
+zernio auth:login
 zernio accounts:list --pretty
 zernio posts:create \
   --content "Hello from the CLI" \
   --platforms '[{"platform":"twitter","accountId":"<accountId>"}]' \
-  --scheduledFor "2026-12-20T10:00:00Z"
+  --isDraft
 ```
+
+The example saves a draft. To schedule, replace `--isDraft` with `--scheduledFor` and a future ISO timestamp. A past timestamp publishes immediately.
 
 ## Authentication
 
 - `zernio auth:login` opens the browser, creates an API key for this device and saves it to `~/.zernio/config.json` (`--device-name` sets the key label).
-- `zernio auth:set --key <key> [--url <base>]` saves a key by hand.
-- `zernio auth:check` prints the key, user and team the key belongs to.
+- `zernio auth:set --key "<key>"` saves an existing key. Use `--v2-url` for a custom v2 base URL or `--url` for v1.
+- `zernio auth:check` shows key details, the user and the team.
 
 ## Commands
 
-There is one command per API v2 operation, named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and the HTTP route.
+Each CLI release includes a fixed set of API v2 operations. Commands are named `<group>:<action>`: `posts:list`, `posts:retry <postId>`, `conversations:send-message`, `metrics:get-account`, `ads:list-accounts`. `zernio --help` lists them all and `zernio <command> --help` shows the flags and HTTP route for each API operation.
 
-- Path parameters are positionals; query and body fields are flags named after the field. String arrays take comma-separated values, objects take JSON, and `--body '<json>'` sends a whole body.
+- Pass path parameters as positional arguments and use flags for query and body fields. String arrays take comma-separated values, objects take JSON, and `--body '<json>'` sends a whole body.
 - `--all` follows `pagination.nextCursor` on list commands; `--cursor` and `--limit` page by hand.
-- `--wait` waits for the job that a slow write answers with (202) and prints the finished job.
-- `--idempotency-key` makes a retried write return the first result.
+- `--wait` prints the finished job when a command such as `posts:retry` returns a job.
+- `--idempotency-key` lets you reuse the same key when retrying a supported write.
 - `media:upload-file <file>` uploads a local file in one step and prints its public `url`.
 
-Errors go to stderr as JSON with the v2 `code`, `retryable`, `issues` and `requestId`, and the exit code is 1.
+For v2 API errors, the CLI writes JSON to stderr and exits with code 1. Check `code`, `retryable`, `requestId` and any `issues`.
 
 ## Upgrading from 0.x
 
 1.0.0 moves the CLI to API v2, so most command names and flags change (for example `inbox:send` is `conversations:send-message`, `analytics:posts` is `metrics:get-post`, `sequences:*` and `comment-automations:*` are `automations:*`, and `posts:create` takes `--content` and `--platforms`).
 
-- `zernio v1 <command>` runs any 0.x command with its old flags. `zernio v1 --help` lists the API v1 routes that have no v2 operation yet.
+- `zernio v1 <command>` runs any 0.x command with its old flags. The list in `zernio v1 --help` reflects this CLI release. Check the [live v2 spec](https://zernio.com/openapi-v2.json) before assuming an operation requires v1.
 - `media:upload <file>` is now `media:upload-file <file>` (`media:upload` is the v2 operation that starts an upload).
 - Old top-level names that no longer exist still run their v1 command and print a warning on stderr with the new name. They stop working when the v1 API shuts down; v1 is supported until March 7, 2027.
 - Requests send `User-Agent: zernio-cli/<version> zernio-node/<version>`.
@@ -56,7 +60,7 @@ Errors go to stderr as JSON with the v2 `code`, `retryable`, `issues` and `reque
 |---------|-------------|
 | `ZERNIO_API_KEY` | API key (required) |
 | `ZERNIO_API_V2_URL` | Custom API v2 base (default `https://api.zernio.com/v2`) |
-| `ZERNIO_API_URL` | Custom API v1 base for `zernio v1` commands and `auth:login` (default `https://zernio.com/api`) |
+| `ZERNIO_API_URL` | Custom API v1 base for legacy commands and `auth:login` (default `https://zernio.com/api`) |
 
 `LATE_API_KEY`, `LATE_API_URL` and `~/.late/config.json` still work as fallbacks.
 
